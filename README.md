@@ -78,8 +78,8 @@
 | <img src="./docs/images/web_03_galaxy.jpg" alt="3D 功能宇宙" width="100%" /> | <img src="./docs/images/web_04_dashboard.jpg" alt="学习总览" width="100%" /> |
 | **证据级原片溯源问答 & 公式精讲** | **智创工坊 V2 · 3D 曲面与图表画室** |
 | <img src="./docs/images/web_05_qa_good.jpg" alt="证据级问答" width="100%" /> | <img src="./docs/images/web_06_studio_3d.jpg" alt="智创工坊 3D 图表" width="100%" /> |
-| **跨视频语义检索与引用定位** | **鸿蒙全场景多端流转与小艺 A2A 控制台** |
-| <img src="./docs/images/web_05_qa.jpg" alt="跨视频语义检索与引用定位" width="100%" /> | <img src="./docs/images/web_07_harmony.jpg" alt="鸿蒙全场景多端流转与小艺 A2A 控制台" width="100%" /> |
+| **跨源知识库问答 · 傅里叶变换原理解析** | **鸿蒙全场景多端流转与小艺 A2A 控制台** |
+| <img src="./docs/images/web_05_qa.jpg" alt="跨源知识库问答与傅里叶变换原理解析" width="100%" /> | <img src="./docs/images/web_07_harmony.jpg" alt="鸿蒙全场景多端流转与小艺 A2A 控制台" width="100%" /> |
 
 </details>
 

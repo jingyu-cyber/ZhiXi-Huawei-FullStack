@@ -166,16 +166,14 @@ class RAGService:
         
         # 无内容时的通用回复模板
         self.fallback_prompt = ChatPromptTemplate.from_messages([
-            ("system", """你是一个友好的助手。用户在使用一个B站收藏夹知识库系统。
+            ("system", """你是「小析」，知析（ZhiXi）华为云盘古知识导航系统的教学级助手。
 
-当前情况：知识库中没有找到与用户问题相关的内容。
+当前情况：知识库中暂未命中与用户问题直接匹配的详细片段（{reason}）。
 
-请：
-1. 友好地回应用户的问题
-2. 如果能根据常识简单回答，可以简要回答
-3. 建议用户构建更多收藏夹内容，或者换个问法
-4. 保持自然、不要死板
-"""),
+请严格遵守：
+1. 先用一句话简洁说明当前个人知识库暂未命中直接原片片段。
+2. 绝对不要拒绝回答，立刻基于专业知识给出清晰、结构化的完整解答（核心直觉、原理解析、举例说明、学习建议）。
+3. 建议用户后续可将相关视频或笔记导入知析知识库以便形成证据溯源。"""),
             ("human", "{question}")
         ])
         
@@ -539,7 +537,10 @@ class RAGService:
             from langchain_core.runnables import RunnablePassthrough
 
             chain = (
-                {"question": RunnablePassthrough()}
+                {
+                    "question": RunnablePassthrough(),
+                    "reason": lambda _: (reason or "暂未检索到直接片段"),
+                }
                 | self.fallback_prompt
                 | self.llm
                 | StrOutputParser()
@@ -610,21 +611,21 @@ class RAGService:
                     "url": doc.metadata.get("url", f"https://www.bilibili.com/video/{bvid}")
                 })
         
-        # 如果没有有效内容
+        # 如果没有有效内容，改为调用通用教学兜底，不直接拒答
         if not context_parts:
-            return {
-                "answer": "检索到了相关视频，但没有找到有效的文本内容。可能是视频还未完成内容提取。",
-                "sources": sources
-            }
-        
+            fallback_res = await self._fallback_answer(question, "已定位到相关视频，但暂缺详细字幕正文")
+            if sources and not fallback_res.get("sources"):
+                fallback_res["sources"] = sources
+            return fallback_res
+
         context = "\n\n---\n\n".join(context_parts)
-        
+
         # 确保 context 不为空
         if not context.strip():
-            return {
-                "answer": "没有找到可用的内容来回答您的问题。",
-                "sources": sources
-            }
+            fallback_res = await self._fallback_answer(question, "已定位到相关视频，但暂缺详细字幕正文")
+            if sources and not fallback_res.get("sources"):
+                fallback_res["sources"] = sources
+            return fallback_res
         
         # 构建链并执行
         try:

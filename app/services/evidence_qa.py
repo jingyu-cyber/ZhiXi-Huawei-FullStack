@@ -68,6 +68,66 @@ _EVIDENCE_SYSTEM_PROMPT = """你是「小析」，知析（ZhiXi）鸿蒙全场�
 
 _PARTIAL_OR_BRIEF_THRESHOLD = 45
 
+_REFUSAL_PATTERNS = [
+    re.compile(r"无法基于证据回答"),
+    re.compile(r"无法回答.{0,24}问题"),
+    re.compile(r"没有找到.{0,30}因此无法"),
+    re.compile(r"暂无法回答"),
+    re.compile(r"当前视频证据中没有找到.{0,30}(?:无法|提供相关片段)"),
+    re.compile(r"需要的话告诉我"),
+]
+
+
+def _is_refusal_answer(text: str) -> bool:
+    """检测大模型是否消极拒答，便于触发教学直答二次救援。"""
+    clean = (text or "").strip()
+    if not clean:
+        return False
+    has_heading = "##" in clean
+    for pat in _REFUSAL_PATTERNS:
+        m = pat.search(clean)
+        if not m:
+            continue
+        if len(clean) < 420 or (m.start() < 220 and not has_heading):
+            return True
+    return False
+
+
+def _build_rescue_messages(
+    question: str,
+    evidence_items: List[Dict[str, Any]],
+    user_context: str,
+) -> List[Dict[str, str]]:
+    """构造防拒答教学直答救援 Prompt，强制模型给出完整原理讲解。"""
+    top_title = ""
+    if evidence_items:
+        top_title = (
+            evidence_items[0].get("video_title")
+            or evidence_items[0].get("concept")
+            or ""
+        ).strip()
+    kb_hint = (
+        f"用户个人知识库中已关联《{top_title}》等 {len(evidence_items)} 条记录（可自然提及已定位该条目，不要编造不存在的细节或引用角标）。"
+        if top_title
+        else "当前个人知识库暂未收录该主题的详细原片正文，无需强行引用视频片段。"
+    )
+    sys_prompt = (
+        "你是「小析」，知析（ZhiXi）个人知识导航系统的教学级智能导师（华为云 ModelArts MaaS 盘古大模型驱动）。\n"
+        f"{kb_hint}\n"
+        f"【个人知识库实时档案】\n{user_context or '(暂无个人学习档案摘要)'}\n\n"
+        "【硬性输出要求】\n"
+        "1. 严禁回复「抱歉」「无法回答」「无法基于证据回答」「资料不足」或让用户回复「需要的话告诉我」。\n"
+        "2. 立即直接给出清晰、专业、可理解的完整教学回答，按以下结构组织：\n"
+        "   - ## 一句话核心直觉\n"
+        "   - ## 原理解析（关键公式/机制分步讲透）\n"
+        "   - ## 直观类比与示例\n"
+        "   - ## 延伸与复习建议"
+    )
+    return [
+        {"role": "system", "content": sys_prompt},
+        {"role": "user", "content": question},
+    ]
+
 
 def _is_substantial_evidence(item: Dict[str, Any]) -> bool:
     """判断单条证据是否包含足够丰富的实质内容（而非仅标题复述）。"""
@@ -94,7 +154,8 @@ def _evaluate_grounding(
             None,
             "1. 尽量依据上方检索证据回答，关键论点末尾用 [1][2] 标注对应出处。\n"
             "2. 严格忠实于证据中出现的事实与时间戳，不要编造不存在的编号或原片片段。\n"
-            "3. 回答要结构清晰（可用分点、小标题与通俗直觉解释），兼具可读性与可溯源性。",
+            "3. 回答要结构清晰（可用分点、小标题与通俗直觉解释），兼具可读性与可溯源性。\n"
+            "4. 若命中的原片片段仅提及概念或未展开完整原理，先用 [1][2] 如实标注原片出处，再直接用专业知识补全完整原理与直觉讲解，绝对不要回复「无法回答」「无法基于证据回答」或「需要的话告诉我」。",
         )
 
     if count >= 1:
@@ -763,6 +824,35 @@ async def ask_with_evidence(
                     break
         except Exception as llm_err:
             logger.warning(f"[EvidenceQA] 模型 [{model}] 调用异常，尝试下一候选: {llm_err}")
+
+    if _is_refusal_answer(answer):
+        logger.warning(f"[EvidenceQA] 检测到消极拒答，触发教学直答救援: question={question[:60]}")
+        rescue_messages = _build_rescue_messages(question, evidence_items, user_context)
+        for api_key, base_url, model, extra in candidates:
+            try:
+                async with AsyncOpenAI(api_key=api_key, base_url=base_url, timeout=30.0) as client:
+                    req_kw = {"extra_body": extra} if extra else {}
+                    try:
+                        rescue_resp = await client.chat.completions.create(
+                            model=model,
+                            messages=rescue_messages,
+                            temperature=0.4,
+                            **req_kw,
+                        )
+                    except Exception:
+                        if not req_kw:
+                            raise
+                        rescue_resp = await client.chat.completions.create(
+                            model=model,
+                            messages=rescue_messages,
+                            temperature=0.4,
+                        )
+                    rescued_text = (rescue_resp.choices[0].message.content or "").strip()
+                    if rescued_text and not _is_refusal_answer(rescued_text):
+                        answer = filter_response(rescued_text)
+                        break
+            except Exception as rescue_err:
+                logger.warning(f"[EvidenceQA] 教学救援 [{model}] 调用异常: {rescue_err}")
 
     if not answer:
         answer = _build_grounded_fallback_answer(question, evidence_items)

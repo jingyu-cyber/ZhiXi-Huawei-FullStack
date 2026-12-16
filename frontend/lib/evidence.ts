@@ -67,8 +67,8 @@ export const GROUNDING_META: Record<
     tone: "amber",
   },
   insufficient: {
-    label: "资料不足",
-    hint: "当前知识库尚未收录该主题原片，以下由小析结合你的学习背景提供完整解析",
+    label: "盘古通识直答",
+    hint: "当前知识库暂未收录该主题原片，以下由华为云盘古大模型结合你的学习背景提供完整解析",
     tone: "gray",
   },
 };

@@ -1,0 +1,9 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "知析 ZhiXi HarmonyOS NEXT 主入口模块",
+  "main": "",
+  "author": "ZhiXi Team",
+  "license": "Apache-2.0",
+  "dependencies": {}
+}

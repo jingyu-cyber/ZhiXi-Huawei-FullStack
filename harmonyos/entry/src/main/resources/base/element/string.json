@@ -1,0 +1,40 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "知析 ZhiXi 鸿蒙原生学习导航与小艺协同模块"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "知析 ZhiXi 主入口能力，支持分布式流转与深链唤醒"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "知析 ZhiXi"
+    },
+    {
+      "name": "EntryFormAbility_label",
+      "value": "知析今日复习卡片"
+    },
+    {
+      "name": "EntryFormAbility_desc",
+      "value": "实时展示遗忘曲线待复习计数与小艺伴学入口"
+    },
+    {
+      "name": "widget_display_name",
+      "value": "知析复习助手"
+    },
+    {
+      "name": "widget_desc",
+      "value": "一眼掌握今日到期知识点，点击直达闪卡复习"
+    },
+    {
+      "name": "mic_permission_reason",
+      "value": "用于语音唤醒小析与语音问答"
+    },
+    {
+      "name": "distributed_permission_reason",
+      "value": "用于在手机、平板、手表与智慧屏间流转学习进度"
+    }
+  ]
+}

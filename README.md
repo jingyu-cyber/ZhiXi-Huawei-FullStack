@@ -12,6 +12,12 @@
 <p align="center">
   <img src="./docs/images/zhixi_official_poster.jpg" alt="知析 ZhiXi 华为全栈项目主海报" width="100%" />
 </p>
+<details>
+<summary>点击展开 · 项目宣传海报（zhixi_promo_poster）</summary>
+<p align="center">
+  <img src="./docs/images/zhixi_promo_poster.png" alt="知析 ZhiXi 项目宣传海报" width="100%" />
+</p>
+</details>
 
 ---
 
@@ -72,10 +78,8 @@
 | <img src="./docs/images/web_03_galaxy.jpg" alt="3D 功能宇宙" width="100%" /> | <img src="./docs/images/web_04_dashboard.jpg" alt="学习总览" width="100%" /> |
 | **证据级原片溯源问答 & 公式精讲** | **智创工坊 V2 · 3D 曲面与图表画室** |
 | <img src="./docs/images/web_05_qa_good.jpg" alt="证据级问答" width="100%" /> | <img src="./docs/images/web_06_studio_3d.jpg" alt="智创工坊 3D 图表" width="100%" /> |
-
-<p align="center">
-  <img src="./docs/images/web_07_harmony.jpg" alt="鸿蒙全场景多端流转与小艺 A2A 控制台" width="82%" />
-</p>
+| **跨视频语义检索与引用定位** | **鸿蒙全场景多端流转与小艺 A2A 控制台** |
+| <img src="./docs/images/web_05_qa.jpg" alt="跨视频语义检索与引用定位" width="100%" /> | <img src="./docs/images/web_07_harmony.jpg" alt="鸿蒙全场景多端流转与小艺 A2A 控制台" width="100%" /> |
 
 </details>
 
@@ -105,6 +109,20 @@
   <img src="./docs/images/zhixi_buddy_bear_2_0.jpg" alt="Buddy 耳罩狗 2.0" width="32%" />
   <img src="./docs/images/zhixi_buddy_hamster_2_0.jpg" alt="Buddy 书包仓鼠 2.0" width="32%" />
   <img src="./docs/images/zhixi_buddy_campus_scene.jpg" alt="大学生校园伴学场景" width="32%" />
+</p>
+<p align="center">
+  <img src="./docs/images/ict_fig_buddy_projection.png" alt="知析 Buddy 全息投影与桌面协同" width="49%" />
+  <img src="./docs/images/buddy_bear_hero.jpg" alt="Buddy 耳罩狗桌面形象" width="49%" />
+</p>
+<p align="center">
+  <img src="./docs/images/buddy_study_scene.jpg" alt="宿舍自习专注陪学场景" width="49%" />
+  <img src="./docs/images/buddy_comfort_scene.jpg" alt="情绪减压与夜间舒缓陪伴场景" width="49%" />
+</p>
+
+### 研发团队风采
+
+<p align="center">
+  <img src="./docs/images/team_photo.jpg" alt="知析 ZhiXi 研发团队合影" width="76%" />
 </p>
 
 ---
